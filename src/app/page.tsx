@@ -7,30 +7,6 @@ import {
   type TemplateConfig,
 } from "@/lib/templates";
 
-const DEPOIMENTOS = [
-  {
-    quote:
-      "Enviei a carta na sexta-feira. O cliente pagou na segunda de manhã. Melhor R$49,90 que já gastei.",
-    name: "Marcos R.",
-    role: "Designer Gráfico",
-    metric: "Pago em 3 dias",
-  },
-  {
-    quote:
-      "Três meses de boletos ignorados — uma carta de cobrança gerou resposta em 24 horas. Se pagou 100x.",
-    name: "Priscila K.",
-    role: "Desenvolvedora Web",
-    metric: "R$ 4.200 recuperados",
-  },
-  {
-    quote:
-      "Estava prestes a dar como perdido um serviço de R$ 950. A carta ficou tão profissional que o cliente pediu desculpas e pagou na hora.",
-    name: "David L.",
-    role: "Consultor de Marketing",
-    metric: "100% recuperado",
-  },
-];
-
 const PASSOS = [
   {
     icon: "📝",
@@ -54,6 +30,7 @@ export default function Home() {
   const [values, setValues] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [agreedToDisclaimer, setAgreedToDisclaimer] = useState(false);
   const formStarted = useRef(false);
 
   function selectTemplate(t: TemplateConfig) {
@@ -113,10 +90,7 @@ export default function Home() {
         </p>
         <div className="mt-5 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-600 shadow-sm">
-            <span className="text-amber-500" aria-hidden>
-              ★★★★★
-            </span>
-            Usado por milhares de brasileiros
+            ⚡ Carta gerada em segundos
           </span>
         </div>
       </header>
@@ -155,6 +129,19 @@ export default function Home() {
         onSubmit={handleSubmit}
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/50 ring-1 ring-slate-900/5 sm:p-8"
       >
+        {/* Disclaimer */}
+        <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <span className="mt-0.5 shrink-0 text-lg leading-none" aria-hidden>⚠️</span>
+          <div>
+            <p className="font-semibold">Aviso importante</p>
+            <p className="mt-1 leading-relaxed">
+              A Carta de Cobrança gera <strong>modelos de documentos</strong> baseados nas informações fornecidas por você.
+              Não constitui assessoria jurídica e não cria relação advogado-cliente.
+              Para situações complexas ou valores elevados, consulte um advogado.
+            </p>
+          </div>
+        </div>
+
         <div className="flex flex-col gap-5">
           {template.fields.map((field) => (
             <div key={field.name} className="flex flex-col gap-1.5">
@@ -185,10 +172,28 @@ export default function Home() {
           </p>
         )}
 
+        {/* Consent checkbox */}
+        <label className="mt-5 flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 cursor-pointer hover:border-slate-300 transition-colors">
+          <input
+            type="checkbox"
+            checked={agreedToDisclaimer}
+            onChange={(e) => setAgreedToDisclaimer(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span className="text-sm text-slate-600 leading-relaxed">
+            Li e aceito os{" "}
+            <a href="/terms" target="_blank" className="font-medium text-blue-600 underline hover:text-blue-800">
+              Termos de Serviço
+            </a>
+            . Entendo que a Carta de Cobrança gera <strong>modelos de documentos</strong> e não constitui assessoria jurídica.
+            Nenhuma relação advogado-cliente é criada.
+          </span>
+        </label>
+
         <button
           type="submit"
-          disabled={loading}
-          className="mt-7 flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-70"
+          disabled={loading || !agreedToDisclaimer}
+          className="mt-5 flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500/40 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {loading ? "Redirecionando para pagamento…" : `Gerar ${template.name} — R$49,90`}
         </button>
@@ -227,79 +232,52 @@ export default function Home() {
 
       <section className="mt-14">
         <h2 className="text-center text-xl font-semibold text-slate-900">
-          Quem já usou recomenda
+          Perguntas frequentes
         </h2>
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
-          {DEPOIMENTOS.map((t) => (
-            <blockquote
-              key={t.name}
-              className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-center gap-1 text-amber-500 text-sm">
-                {"★★★★★"}
-              </div>
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                &ldquo;{t.quote}&rdquo;
-              </p>
-              <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100 mt-4">
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {t.name}
-                  </p>
-                  <p className="text-xs text-slate-500">{t.role}</p>
-                </div>
-                <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700">
-                  {t.metric}
-                </span>
-              </div>
-            </blockquote>
-          ))}
-        </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "O que é uma carta de cobrança e quando devo enviar?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "A carta de cobrança é um documento formal que notifica o devedor sobre um valor pendente e solicita o pagamento. Você deve enviar quando um cliente não pagou após tentativas de contato.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "A carta de cobrança tem validade jurídica?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Sim. A carta de cobrança é um documento formal que constitui o devedor em mora e serve como prova de tentativa de cobrança extrajudicial. Este site gera modelos de documentos — não substitui a consulta com um advogado.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Preciso de advogado para enviar uma carta de cobrança?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Uma carta de cobrança extrajudicial pode ser enviada por qualquer pessoa. No entanto, para valores elevados ou casos complexos, é recomendável consultar um advogado. Este site fornece modelos, não assessoria jurídica.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Meu pagamento está seguro?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Sim. Todos os pagamentos são processados pelo Stripe, um provedor com certificação PCI-DSS Nível 1. Não armazenamos dados do seu cartão.",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
       </section>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                name: "O que é uma carta de cobrança e quando devo enviar?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "A carta de cobrança é um documento formal que notifica o devedor sobre um valor pendente e solicita o pagamento. Você deve enviar quando um cliente não pagou após tentativas de contato — o documento formaliza a cobrança, comprova a notificação e serve como etapa pré-judicial.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "A carta de cobrança tem validade jurídica?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Sim. A carta de cobrança é um documento formal que constitui o devedor em mora e serve como prova de que houve a tentativa de cobrança extrajudicial. Ela segue a formatação padrão utilizada no mercado jurídico brasileiro e pode ser apresentada em juízo.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Preciso de advogado para enviar uma carta de cobrança?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Não. Uma carta de cobrança pode ser enviada por qualquer pessoa, física ou jurídica. O Carta de Cobrança gera um documento com linguagem jurídica adequada a partir dos dados que você informa. Em casos envolvendo valores muito altos ou contratos complexos, recomenda-se consultar um advogado.",
-                },
-              },
-              {
-                "@type": "Question",
-                name: "Meu pagamento está seguro?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "Sim. Todos os pagamentos são processados pelo Stripe, um provedor de pagamentos com certificação PCI-DSS Nível 1. O Carta de Cobrança nunca armazena os dados do seu cartão — o Stripe gerencia tudo com segurança.",
-                },
-              },
-            ],
-          }),
-        }}
-      />
     </main>
   );
 }
